@@ -10,6 +10,8 @@ import GameplayKit
 
 class GameScene: SKScene {
     
+    let margin: CGFloat = 20.0
+    
     private var player: Player?
     
     var entities = [GKEntity]()
@@ -24,6 +26,16 @@ class GameScene: SKScene {
     override func didMove(to view: SKView) {
         player = childNode(withName: "player") as? Player
         player?.move(.stop)
+        
+        setupCamera()
+    }
+    
+    func setupCamera() {
+        guard let player = player else { return }
+        let distance = SKRange(constantValue: 0)
+        let playerConstraint = SKConstraint.distance(distance, to: player)
+        
+        camera?.constraints = [playerConstraint]
     }
     
     func touchDown(atPoint pos : CGPoint) {
@@ -90,5 +102,17 @@ class GameScene: SKScene {
         }
         
         self.lastUpdateTime = currentTime
+    }
+    
+    func updateControllerLocation() {
+        let controller = childNode(withName: "//controller")
+        controller?.position = CGPoint(x: viewLeft + margin + insets.left, y: viewBottom + margin + insets.bottom)
+        
+        let attackButton = childNode(withName: "//attackButton")
+        attackButton?.position = CGPoint(x: viewRight - margin - insets.right, y: viewBottom + margin + insets.bottom)
+    }
+    
+    override func didFinishUpdate() {
+        updateControllerLocation()
     }
 }
