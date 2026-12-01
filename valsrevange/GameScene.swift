@@ -9,60 +9,86 @@ import SpriteKit
 import GameplayKit
 
 class GameScene: SKScene {
-  
-  var entities = [GKEntity]()
-  var graphs = [String : GKGraph]()
-  
-  private var lastUpdateTime : TimeInterval = 0
-  
-  override func sceneDidLoad() {
-    self.lastUpdateTime = 0
-  }
-  
-  func touchDown(atPoint pos : CGPoint) {
     
-  }
-  
-  func touchMoved(toPoint pos : CGPoint) {
+    private var player: Player?
     
-  }
-  
-  func touchUp(atPoint pos : CGPoint) {
+    var entities = [GKEntity]()
+    var graphs = [String : GKGraph]()
     
-  }
-  
-  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-    for t in touches { self.touchDown(atPoint: t.location(in: self)) }
-  }
-  
-  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-    for t in touches { self.touchMoved(toPoint: t.location(in: self)) }
-  }
-  
-  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-    for t in touches { self.touchUp(atPoint: t.location(in: self)) }
-  }
-  
-  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-    for t in touches { self.touchUp(atPoint: t.location(in: self)) }
-  }
-  
-  override func update(_ currentTime: TimeInterval) {
-    // Called before each frame is rendered
+    private var lastUpdateTime : TimeInterval = 0
     
-    // Initialize _lastUpdateTime if it has not already been
-    if (self.lastUpdateTime == 0) {
-      self.lastUpdateTime = currentTime
+    override func sceneDidLoad() {
+        self.lastUpdateTime = 0
     }
     
-    // Calculate time since last update
-    let dt = currentTime - self.lastUpdateTime
-    
-    // Update entities
-    for entity in self.entities {
-      entity.update(deltaTime: dt)
+    override func didMove(to view: SKView) {
+        player = childNode(withName: "player") as? Player
+        player?.move(.stop)
     }
     
-    self.lastUpdateTime = currentTime
-  }
+    func touchDown(atPoint pos : CGPoint) {
+        let nodeAtPoint = atPoint(pos)
+        if let touchedNode = nodeAtPoint as? SKSpriteNode {
+            if touchedNode.name?.starts(with: "controller_") == true {
+                let direction = touchedNode.name?.replacingOccurrences(of: "controller_", with: "")
+                player?.move(Direction(rawValue: direction ?? "stop")!)
+            } else if touchedNode.name == "button_attack" {
+                player?.attack()
+            }
+        }
+    }
+    
+    func touchMoved(toPoint pos : CGPoint) {
+        let nodeAtPoint = atPoint(pos)
+        if let touchedNode = nodeAtPoint as? SKSpriteNode {
+            if touchedNode.name?.starts(with: "controller_") == true {
+                let direction = touchedNode.name?.replacingOccurrences(of: "controller_", with: "")
+                player?.move(Direction(rawValue: direction ?? "stop")!)
+            }
+        }
+    }
+    
+    func touchUp(atPoint pos : CGPoint) {
+        let nodeAtPoint = atPoint(pos)
+        if let touchedNode = nodeAtPoint as? SKSpriteNode {
+            if touchedNode.name?.starts(with: "controller_") == true {
+                player?.stop()
+            }
+        }
+    }
+    
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { self.touchDown(atPoint: t.location(in: self)) }
+    }
+    
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { self.touchMoved(toPoint: t.location(in: self)) }
+    }
+    
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { self.touchUp(atPoint: t.location(in: self)) }
+    }
+    
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { self.touchUp(atPoint: t.location(in: self)) }
+    }
+    
+    override func update(_ currentTime: TimeInterval) {
+        // Called before each frame is rendered
+        
+        // Initialize _lastUpdateTime if it has not already been
+        if (self.lastUpdateTime == 0) {
+            self.lastUpdateTime = currentTime
+        }
+        
+        // Calculate time since last update
+        let dt = currentTime - self.lastUpdateTime
+        
+        // Update entities
+        for entity in self.entities {
+            entity.update(deltaTime: dt)
+        }
+        
+        self.lastUpdateTime = currentTime
+    }
 }
